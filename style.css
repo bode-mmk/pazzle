@@ -178,8 +178,8 @@ h1 {
 }
 
 .history-entry {
-    padding: 8px 12px;
-    margin-bottom: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
     background: white;
     border-left: 4px solid #667eea;
     border-radius: 4px;
@@ -189,6 +189,83 @@ h1 {
 
 .history-entry:last-child {
     margin-bottom: 0;
+}
+
+.history-click-info {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.history-boards {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.history-board-container {
+    flex: 1;
+    min-width: 120px;
+}
+
+.history-board-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #667eea;
+    margin-bottom: 5px;
+}
+
+.history-board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    background: #e0e0e0;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.history-cell {
+    aspect-ratio: 1;
+    border: 1px solid #333;
+    border-radius: 2px;
+    position: relative;
+}
+
+.history-cell.pink {
+    background: #ff69b4;
+}
+
+.history-cell.blue {
+    background: #4169e1;
+}
+
+.history-cell.black {
+    background: #000;
+}
+
+.history-cell.disabled::after {
+    content: '×';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #666;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.history-cell.clicked::before {
+    content: '✕';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #FFD700;
+    font-size: 16px;
+    font-weight: bold;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+    z-index: 10;
 }
 
 .history::-webkit-scrollbar {

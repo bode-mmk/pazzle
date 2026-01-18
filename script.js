@@ -106,7 +106,7 @@ class PuzzleGame {
         }
 
         const affectedCells = this.getAffectedCells(row, col);
-        const beforeState = this.getBoardStateString();
+        const beforeState = this.getBoardState();
 
         affectedCells.forEach(({ r, c }) => {
             const targetCell = this.board[r][c];
@@ -115,7 +115,7 @@ class PuzzleGame {
             }
         });
 
-        const afterState = this.getBoardStateString();
+        const afterState = this.getBoardState();
         this.addHistory(row, col, beforeState, afterState);
     }
 
@@ -148,24 +148,41 @@ class PuzzleGame {
         }
     }
 
-    getBoardStateString() {
-        let state = '';
+    getBoardState() {
+        const state = [];
         for (let row = 0; row < this.gridSize; row++) {
+            state[row] = [];
             for (let col = 0; col < this.gridSize; col++) {
                 const cell = this.board[row][col];
-                if (cell.disabled) {
-                    state += '■';
-                } else if (cell.state === 'pink') {
-                    state += 'P';
-                } else if (cell.state === 'blue') {
-                    state += 'B';
-                } else {
-                    state += '・';
-                }
+                state[row][col] = {
+                    state: cell.state,
+                    disabled: cell.disabled
+                };
             }
-            state += '\n';
         }
         return state;
+    }
+
+    createBoardHTML(boardState, clickedRow = -1, clickedCol = -1) {
+        const boardDiv = document.createElement('div');
+        boardDiv.className = 'history-board';
+
+        for (let row = 0; row < this.gridSize; row++) {
+            for (let col = 0; col < this.gridSize; col++) {
+                const cell = document.createElement('div');
+                const cellData = boardState[row][col];
+                cell.className = `history-cell ${cellData.state}`;
+                if (cellData.disabled) {
+                    cell.classList.add('disabled');
+                }
+                if (row === clickedRow && col === clickedCol) {
+                    cell.classList.add('clicked');
+                }
+                boardDiv.appendChild(cell);
+            }
+        }
+
+        return boardDiv;
     }
 
     addHistory(row, col, beforeState, afterState) {
@@ -173,11 +190,55 @@ class PuzzleGame {
 
         const entry = document.createElement('div');
         entry.className = 'history-entry';
-        entry.innerHTML = `
-            <strong>クリック位置:</strong> (${row + 1}, ${col + 1})<br>
-            <strong>変更前:</strong><br><pre style="margin: 5px 0; font-size: 12px;">${beforeState}</pre>
-            <strong>変更後:</strong><br><pre style="margin: 5px 0; font-size: 12px;">${afterState}</pre>
-        `;
+
+        if (row === -1 && col === -1) {
+            const clickInfo = document.createElement('div');
+            clickInfo.className = 'history-click-info';
+            clickInfo.textContent = 'ゲーム開始';
+            entry.appendChild(clickInfo);
+
+            const boardContainer = document.createElement('div');
+            boardContainer.className = 'history-boards';
+
+            const afterContainer = document.createElement('div');
+            afterContainer.className = 'history-board-container';
+            const afterLabel = document.createElement('div');
+            afterLabel.className = 'history-board-label';
+            afterLabel.textContent = '初期状態:';
+            afterContainer.appendChild(afterLabel);
+            afterContainer.appendChild(this.createBoardHTML(afterState));
+            boardContainer.appendChild(afterContainer);
+
+            entry.appendChild(boardContainer);
+        } else {
+            const clickInfo = document.createElement('div');
+            clickInfo.className = 'history-click-info';
+            clickInfo.textContent = `クリック位置: (${row + 1}, ${col + 1})`;
+            entry.appendChild(clickInfo);
+
+            const boardsContainer = document.createElement('div');
+            boardsContainer.className = 'history-boards';
+
+            const beforeContainer = document.createElement('div');
+            beforeContainer.className = 'history-board-container';
+            const beforeLabel = document.createElement('div');
+            beforeLabel.className = 'history-board-label';
+            beforeLabel.textContent = '変更前:';
+            beforeContainer.appendChild(beforeLabel);
+            beforeContainer.appendChild(this.createBoardHTML(beforeState, row, col));
+            boardsContainer.appendChild(beforeContainer);
+
+            const afterContainer = document.createElement('div');
+            afterContainer.className = 'history-board-container';
+            const afterLabel = document.createElement('div');
+            afterLabel.className = 'history-board-label';
+            afterLabel.textContent = '変更後:';
+            afterContainer.appendChild(afterLabel);
+            afterContainer.appendChild(this.createBoardHTML(afterState, row, col));
+            boardsContainer.appendChild(afterContainer);
+
+            entry.appendChild(boardsContainer);
+        }
 
         this.historyElement.appendChild(entry);
         this.historyElement.scrollTop = this.historyElement.scrollHeight;
@@ -193,7 +254,7 @@ class PuzzleGame {
             btn.style.cursor = 'not-allowed';
         });
 
-        this.addHistory(-1, -1, 'ゲーム開始', this.getBoardStateString());
+        this.addHistory(-1, -1, null, this.getBoardState());
     }
 
     resetGame() {
