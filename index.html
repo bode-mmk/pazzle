@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5x5 パズルゲーム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>5x5 パズルゲーム</h1>
+
+        <div class="controls">
+            <div class="mode-selection">
+                <button id="blackBtn" class="mode-btn active">黒（クリック不可）</button>
+                <button id="pinkBtn" class="mode-btn">ピンク</button>
+                <button id="blueBtn" class="mode-btn">青</button>
+            </div>
+            <button id="startBtn" class="start-btn">スタート</button>
+            <button id="resetBtn" class="reset-btn">リセット</button>
+        </div>
+
+        <div id="board" class="board"></div>
+
+        <div class="history-container">
+            <h2>履歴</h2>
+            <div id="history" class="history"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
